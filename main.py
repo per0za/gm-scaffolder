@@ -4,6 +4,8 @@ import re
 import sys
 from pathlib import Path
 
+from logger import logger
+
 PASTAS_PADRAO = [
     "Sprites", "Tile Sets", "Sounds", "Paths", 
     "Scripts", "Shaders", "Fonts", "Timelines", 
@@ -15,6 +17,7 @@ def criar_pastas_gm(caminho_projeto_gm):
     arquivos_yyp = list(caminho.glob("*.yyp"))
     
     if not arquivos_yyp:
+        logger.warning("Erro: Arquivo .yyp não encontrado.")
         return
     
     arquivo_yyp = arquivos_yyp[0]
@@ -59,11 +62,14 @@ def criar_pastas_gm(caminho_projeto_gm):
     with open(arquivo_yyp, 'w', encoding='utf-8-sig') as f_final:
         json.dump(dados, f_final, indent=2, ensure_ascii=False)
 
+    logger.info(f"\nProjeto '{arquivo_yyp.name}' organizado! Feche e abra o GameMaker para ver as mudanças.")
+
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         caminho_informado = sys.argv[1]
     else:
+        logger.info("=== GameMaker Scaffolder ===")
         caminho_informado = input("Arraste a pasta do seu projeto aqui (ou cole o caminho): ")
     
     caminho_limpo = caminho_informado.strip('"').strip("'")
