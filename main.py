@@ -1,77 +1,52 @@
-import json
-import shutil
-import re
-import sys
-from pathlib import Path
+import os
 
-from logger import logger
+from modules.scaffolder import criar_pastas_gm
+from modules.moodboard_gen import gerar_moodboard
 
-PASTAS_PADRAO = [
-    "Sprites", "Tile Sets", "Sounds", "Paths", 
-    "Scripts", "Shaders", "Fonts", "Timelines", 
-    "Objects", "Rooms", "Sequences", "Notes"
-]
+def limpar_consola():
+    print("\033c", end="")
 
-def criar_pastas_gm(caminho_projeto_gm):
-    caminho = Path(caminho_projeto_gm)
-    arquivos_yyp = list(caminho.glob("*.yyp"))
-    
-    if not arquivos_yyp:
-        logger.warning("Erro: Arquivo .yyp não encontrado.")
-        return
-    
-    arquivo_yyp = arquivos_yyp[0]
-    caminho_folders = caminho / "folders"
-    
-    shutil.copy(arquivo_yyp, arquivo_yyp.with_suffix('.yyp.bak'))
-    
-    caminho_folders.mkdir(exist_ok=True)
+def obter_caminho():
+    caminho = input("\n> Arraste a pasta do projeto GameMaker aqui (ou cole o caminho): ")
+    return caminho.strip('"').strip("'")
 
-    with open(arquivo_yyp, 'r', encoding='utf-8-sig') as f:
-        conteudo = f.read()
+def main():
+    while True:
+        limpar_consola()
+        print("="*45)
+        print("      GAMEMAKER TOOLBOX - PYTHON v1.0")
+        print("="*45)
+        print(" [1] Estruturar Pastas (Scaffolding)")
+        print(" [2] Gerar Moodboard de Referências")
+        print(" [3] Executar Ambos (Fluxo Completo)")
+        print(" [0] Sair")
+        print("-"*45)
+        
+        opcao = input("Escolha uma opção: ")
 
-        conteudo_limpo = re.sub(r',\s*([\]}])', r'\1', conteudo)
-        dados = json.loads(conteudo_limpo)
-
-    pastas_no_json = dados.get("Folders", [])
-    nomes_existentes = {p.get('name', p.get('%Name')) for p in pastas_no_json}
-
-    for nome in PASTAS_PADRAO:
-        if nome not in nomes_existentes:
-            caminho_relativo_yy = f"folders/{nome}.yy"
+        if opcao == '0':
+            break
             
-            dados_pasta = {
-                "$GMFolder": "",
-                "%Name": nome,
-                "folderPath": caminho_relativo_yy,
-                "name": nome,
-                "resourceType": "GMFolder",
-                "resourceVersion": "2.0"
-            }
-
-            pastas_no_json.append(dados_pasta)
-
-            arquivo_pasta_fisico = caminho / caminho_relativo_yy
-            with open(arquivo_pasta_fisico, 'w', encoding='utf-8') as f_pasta:
-                json.dump(dados_pasta, f_pasta, indent=2)
+        if opcao in ['1', '2', '3']:
+            caminho = obter_caminho()
             
-            print(f"✔ Pasta '{nome}' criada com sucesso.")
+            if not os.path.exists(caminho):
+                print("[!] Caminho inválido!")
+                input("\nPressione Enter para continuar...")
+                continue
 
-    dados["Folders"] = pastas_no_json
-
-    with open(arquivo_yyp, 'w', encoding='utf-8-sig') as f_final:
-        json.dump(dados, f_final, indent=2, ensure_ascii=False)
-
-    logger.info(f"\nProjeto '{arquivo_yyp.name}' organizado! Feche e abra o GameMaker para ver as mudanças.")
-
+            if opcao in ['1', '3']:
+                criar_pastas_gm(caminho)
+            
+            if opcao in ['2', '3']:
+                print("\nDica: Separe os temas por vírgula (ex: cyberpunk city, neon UI)")
+                termos = input("> O que queres pesquisar? ")
+                gerar_moodboard(caminho, termos)
+                
+            input("\nProcesso concluído. Pressione Enter para voltar ao menu...")
+        else:
+            print("[!] Opção inválida.")
+            input("\nPressione Enter...")
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        caminho_informado = sys.argv[1]
-    else:
-        logger.info("=== GameMaker Scaffolder ===")
-        caminho_informado = input("Arraste a pasta do seu projeto aqui (ou cole o caminho): ")
-    
-    caminho_limpo = caminho_informado.strip('"').strip("'")
-    
-    criar_pastas_gm(caminho_limpo)
+    main()
