@@ -2,7 +2,7 @@ import io
 import requests
 from pathlib import Path
 from PIL import Image, ImageOps
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 
 from modules.logger import logger 
 
@@ -16,7 +16,7 @@ class GeradorDeMoodboard:
 
     def buscar_imagens(self, termos_busca, max_por_termo=5):
         termos = [t.strip() for t in termos_busca.split(",")]
-        logger.info(f"\n[?] A pesquisar referências para: {termos_busca}...")
+        logger.info(f"A pesquisar referências para: {termos_busca}...")
         
         with DDGS() as ddgs:
             for termo in termos:
