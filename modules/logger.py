@@ -8,13 +8,13 @@ DIRETORIO_ATUAL = Path(__file__).parent
 
 
 def configurar_logger():
-    diretorio_raiz = DIRETORIO_ATUAL
+    diretorio_raiz = DIRETORIO_ATUAL.parent
     pasta_logs = diretorio_raiz / "logs"
 
     if not pasta_logs.exists():
         os.makedirs(pasta_logs)
 
-    logger = logging.getLogger("WhatsAppBot")
+    logger = logging.getLogger("GMScaffolderBot")
     logger.setLevel(logging.INFO) 
 
     if not logger.handlers:
